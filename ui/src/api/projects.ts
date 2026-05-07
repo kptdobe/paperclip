@@ -7,6 +7,27 @@ import type {
 import { api } from "./client";
 import { sanitizeWorkspaceRuntimeControlTarget } from "./workspace-runtime-control";
 
+export interface ProjectMemoryFile {
+  /** Forward-slash path relative to the memory root. */
+  path: string;
+  size: number;
+  mtime: string;
+}
+
+export interface ProjectMemoryManifest {
+  projectId: string;
+  companyId: string;
+  resolvedCwd: string | null;
+  slug: string | null;
+  root: string | null;
+  exists: boolean;
+  files: ProjectMemoryFile[];
+}
+
+export interface ProjectMemoryFileDetail extends ProjectMemoryFile {
+  content: string;
+}
+
 function withCompanyScope(path: string, companyId?: string) {
   if (!companyId) return path;
   const separator = path.includes("?") ? "&" : "?";
@@ -58,4 +79,10 @@ export const projectsApi = {
   removeWorkspace: (projectId: string, workspaceId: string, companyId?: string) =>
     api.delete<ProjectWorkspace>(projectPath(projectId, companyId, `/workspaces/${encodeURIComponent(workspaceId)}`)),
   remove: (id: string, companyId?: string) => api.delete<Project>(projectPath(id, companyId)),
+  memory: (id: string, companyId?: string) =>
+    api.get<ProjectMemoryManifest>(projectPath(id, companyId, "/memory")),
+  memoryFile: (id: string, relativePath: string, companyId?: string) =>
+    api.get<ProjectMemoryFileDetail>(
+      projectPath(id, companyId, `/memory/file?path=${encodeURIComponent(relativePath)}`),
+    ),
 };

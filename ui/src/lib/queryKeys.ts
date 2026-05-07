@@ -21,6 +21,9 @@ export const queryKeys = {
     instructionsBundle: (id: string) => ["agents", "instructions-bundle", id] as const,
     instructionsFile: (id: string, relativePath: string) =>
       ["agents", "instructions-bundle", id, "file", relativePath] as const,
+    brain: (id: string) => ["agents", "brain", id] as const,
+    brainFile: (id: string, relativePath: string) =>
+      ["agents", "brain", id, "file", relativePath] as const,
     keys: (agentId: string) => ["agents", "keys", agentId] as const,
     configRevisions: (agentId: string) => ["agents", "config-revisions", agentId] as const,
     adapterModels: (companyId: string, adapterType: string, environmentId?: string | null) =>
@@ -91,6 +94,9 @@ export const queryKeys = {
   projects: {
     list: (companyId: string) => ["projects", companyId] as const,
     detail: (id: string) => ["projects", "detail", id] as const,
+    memory: (id: string) => ["projects", "memory", id] as const,
+    memoryFile: (id: string, relativePath: string) =>
+      ["projects", "memory", id, "file", relativePath] as const,
   },
   goals: {
     list: (companyId: string) => ["goals", companyId] as const,
