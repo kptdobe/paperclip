@@ -27,6 +27,33 @@ export interface AgentKey {
   revokedAt: Date | null;
 }
 
+export interface AgentBrainFile {
+  /** Forward-slash path relative to the section root. */
+  path: string;
+  size: number;
+  mtime: string;
+}
+
+export interface AgentBrainSection {
+  key: string;
+  root: string;
+  exists: boolean;
+  isFile: boolean;
+  files: AgentBrainFile[];
+}
+
+export interface AgentBrainManifest {
+  agentId: string;
+  companyId: string;
+  agentHome: string;
+  sections: AgentBrainSection[];
+}
+
+export interface AgentBrainFileDetail extends AgentBrainFile {
+  content: string;
+  section: string;
+}
+
 export interface AdapterModel {
   id: string;
   label: string;
@@ -224,6 +251,12 @@ export const agentsApi = {
     api.post<ClaudeLoginResult>(agentPath(id, companyId, "/claude-login"), {}),
   availableSkills: () =>
     api.get<{ skills: AvailableSkill[] }>("/skills/available"),
+  brain: (id: string, companyId?: string) =>
+    api.get<AgentBrainManifest>(agentPath(id, companyId, "/brain")),
+  brainFile: (id: string, relativePath: string, companyId?: string) =>
+    api.get<AgentBrainFileDetail>(
+      agentPath(id, companyId, `/brain/file?path=${encodeURIComponent(relativePath)}`),
+    ),
 };
 
 export interface AvailableSkill {
